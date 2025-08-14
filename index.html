@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物业工程查验系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--secondary), var(--dark));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover, nav a.active {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-light {
+            background: var(--light);
+            color: var(--dark);
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        
+        .col {
+            flex: 1;
+            padding: 0 10px;
+        }
+        
+        .col-6 {
+            flex: 0 0 50%;
+            max-width: 50%;
+            padding: 0 10px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background-color: #fef9e7;
+            color: #b7950b;
+        }
+        
+        .status-review {
+            background-color: #e8f4fd;
+            color: #2874a6;
+        }
+        
+        .status-completed {
+            background-color: #eafaf1;
+            color: #1d8348;
+        }
+        
+        .img-upload {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .img-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px dashed #ddd;
+            position: relative;
+        }
+        
+        .img-remove {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .img-upload-btn {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .img-upload-btn:hover {
+            border-color: var(--primary);
+            background: rgba(52, 152, 219, 0.05);
+        }
+        
+        .img-upload-btn i {
+            font-size: 2rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+        
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .backup-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .backup-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .col, .col-6 {
+                flex: 0 0 100%;
+                max-width: 100%;
+                padding: 0;
+            }
+            
+            .header-content {
+                flex-wrap: wrap;
+            }
+            
+            nav {
+                order: 3;
+                width: 100%;
+                margin-top: 15px;
+                display: none;
+            }
+            
+            nav.active {
+                display: block;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            nav a {
+                display: block;
+                padding: 10px;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>物业工程查验系统</span>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav id="mainNav">
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="dashboard">仪表盘</a></li>
+                    <li><a href="#" class="nav-link" data-page="projects">项目管理</a></li>
+                    <li><a href="#" class="nav-link" data-page="inspection">现场查验</a></li>
+                    <li><a href="#" class="nav-link" data-page="issues">整改清单</a></li>
+                    <li><a href="#" class="nav-link" data-page="backup">数据管理</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- 仪表盘页面 -->
+        <div class="page active" id="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">系统概览</h2>
+                </div>
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-project-diagram fa-2x"></i>
+                        <div class="stat-value" id="projectsCount">0</div>
+                        <div class="stat-title">项目总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-tasks fa-2x"></i>
+                        <div class="stat-value" id="issuesCount">0</div>
+                        <div class="stat-title">问题总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-hourglass-half fa-2x"></i>
+                        <div class="stat-value" id="pendingCount">0</div>
+                        <div class="stat-title">待整改问题</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                        <div class="stat-value" id="completedCount">0</div>
+                        <div class="stat-title">已完成问题</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">最近问题</h2>
+                    <a href="#" class="btn btn-primary btn-sm" id="viewAllIssues">查看全部</a>
+                </div>
+                <div class="table-container">
+                    <table id="recentIssuesTable">
+                        <thead>
+                            <tr>
+                                <th>问题描述</th>
+                                <th>位置</th>
+                                <th>责任方</th>
+                                <th>截止日期</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 最近问题将通过JS动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="noRecentIssues">
+                    <i class="fas fa-inbox"></i>
+                    <h3>暂无最近问题</h3>
+                    <p>开始进行现场查验以添加问题</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 项目管理页面 -->
+        <div class="page" id="projects">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">项目管理</h2>
+                    <button class="btn btn-primary" id="addProjectBtn">
+                        <i class="fas fa-plus"></i> 新建项目
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="projectsTable">
+                        <thead>
+                            <tr>
+                                <th>项目名称</th>
+                                <th>地址</th>
+                                <th>楼栋数</th>
+                                <th>问题数</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 项目将通过JS动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="noProjects">
+                    <i class="fas fa-folder-open"></i>
+                    <h3>暂无项目</h3>
+                    <p>点击"新建项目"按钮添加您的第一个项目</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 现场查验页面 -->
+        <div class="page" id="inspection">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">现场查验</h2>
+                </div>
+                <form id="inspectionForm">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="projectSelect">选择项目</label>
+                                <select id="projectSelect" required>
+                                    <option value="">-- 选择项目 --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="templateSelect">查验模板</label>
+                                <select id="templateSelect" required>
+                                    <option value="">-- 选择模板 --</option>
+                                    <option value="防水">防水</option>
+                                    <option value="电气">电气</option>
+                                    <option value="消防">消防</option>
+                                    <option value="给排水">给排水</option>
+                                    <option value="精装">精装</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="buildingInput">楼栋</label>
+                                <input type="text" id="buildingInput" required placeholder="例如：1号楼">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="unitInput">单元</label>
+                                <input type="text" id="unitInput" placeholder="例如：A单元">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="locationInput">具体位置</label>
+                        <input type="text" id="locationInput" required placeholder="例如：5楼走廊">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descriptionInput">问题描述</label>
+                        <textarea id="descriptionInput" rows="3" required placeholder="详细描述问题..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="standardInput">标准依据</label>
+                        <textarea id="standardInput" rows="2" placeholder="相关标准依据..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="responsibleInput">责任方</label>
+                                <input type="text" id="responsibleInput" placeholder="负责单位或个人">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="deadlineInput">完成时间</label>
+                                <input type="date" id="deadlineInput">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>问题图片</label>
+                        <div class="img-upload" id="imageUploadContainer">
+                            <div class="img-upload-btn" id="imageUploadBtn">
+                                <i class="fas fa-camera"></i>
+                                <span>添加图片</span>
+                                <input type="file" id="imageInput" accept="image/*" capture="camera" multiple style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="text-align: right; margin-top: 20px;">
+                        <button type="reset" class="btn btn-light">重置</button>
+                        <button type="submit" class="btn btn-primary">保存问题</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 整改清单页面 -->
+        <div class="page" id="issues">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">整改清单</h2>
+                    <div>
+                        <button class="btn btn-light" id="exportIssuesBtn">
+                            <i class="fas fa-download"></i> 导出报告
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="filters">
+                    <button class="filter-btn active" data-status="all">全部</button>
+                    <button class="filter-btn" data-status="pending">待整改</button>
+                    <button class="filter-btn" data-status="review">待复验</button>
+                    <button class="filter-btn" data-status="completed">已完成</button>
+                </div>
+                
+                <div class="table-container">
+                    <table id="issuesTable">
+                        <thead>
+                            <tr>
+                                <th>问题描述</th>
+                                <th>项目</th>
+                                <th>位置</th>
+                                <th>责任方</th>
+                                <th>截止日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 问题将通过JS动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="noIssues">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>暂无问题记录</h3>
+                    <p>开始进行现场查验以添加问题</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 数据管理页面 -->
+        <div class="page" id="backup">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">数据管理</h2>
+                </div>
+                
+                <div class="backup-section">
+                    <div class="backup-card">
+                        <h3><i class="fas fa-database"></i> 数据备份</h3>
+                        <p>将当前系统中的所有数据导出为JSON文件，用于备份或迁移数据。</p>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="backupBtn">
+                                <i class="fas fa-file-export"></i> 备份数据
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="backup-card">
+                        <h3><i class="fas fa-file-import"></i> 数据恢复</h3>
+                        <p>从JSON文件导入数据到系统，恢复之前备份的数据。</p>
+                        <div class="form-group">
+                            <label for="restoreFile">选择备份文件</label>
+                            <input type="file" id="restoreFile" accept=".json">
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" id="restoreBtn">
+                                <i class="fas fa-file-import"></i> 恢复数据
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="backup-card">
+                        <h3><i class="fas fa-trash-alt"></i> 清空数据</h3>
+                        <p>清除系统中的所有数据，此操作不可撤销，请谨慎操作。</p>
+                        <div class="action-buttons">
+                            <button class="btn btn-danger" id="clearDataBtn">
+                                <i class="fas fa-trash"></i> 清空所有数据
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 项目详情模态框 -->
+    <div class="modal" id="projectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="projectModalTitle">新建项目</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="projectForm">
+                    <input type="hidden" id="projectId">
+                    <div class="form-group">
+                        <label for="projectName">项目名称</label>
+                        <input type="text" id="projectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectAddress">项目地址</label>
+                        <input type="text" id="projectAddress" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectDescription">项目描述</label>
+                        <textarea id="projectDescription" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" id="cancelProjectBtn">取消</button>
+                <button class="btn btn-primary" id="saveProjectBtn">保存项目</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 问题详情模态框 -->
+    <div class="modal" id="issueModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">问题详情</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="issueDetails">
+                <!-- 问题详情将通过JS动态填充 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" id="closeIssueBtn">关闭</button>
+                <button class="btn btn-primary" id="exportIssueBtn">
+                    <i class="fas fa-print"></i> 导出整改单
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 清空数据确认模态框 -->
+    <div class="modal" id="clearDataModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">确认清空数据</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>您确定要清空系统中的所有数据吗？此操作不可撤销，所有项目、问题记录都将被永久删除。</p>
+                <p><strong>请务必在执行此操作前备份您的数据！</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" id="cancelClearBtn">取消</button>
+                <button class="btn btn-danger" id="confirmClearBtn">确认清空</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据模型
+        const dataModel = {
+            projects: [],
+            issues: [],
+            
+            // 初始化数据
+            init: function() {
+                const savedData = localStorage.getItem('propertyInspectionData');
+                if (savedData) {
+                    const parsedData = JSON.parse(savedData);
+                    this.projects = parsedData.projects || [];
+                    this.issues = parsedData.issues || [];
+                }
+            },
+            
+            // 保存数据到localStorage
+            save: function() {
+                const data = {
+                    projects: this.projects,
+                    issues: this.issues
+                };
+                localStorage.setItem('propertyInspectionData', JSON.stringify(data));
+            },
+            
+            // 添加项目
+            addProject: function(project) {
+                project.id = Date.now().toString();
+                project.createdAt = new Date().toISOString();
+                this.projects.push(project);
+                this.save();
+                return project;
+            },
+            
+            // 更新项目
+            updateProject: function(project) {
+                const index = this.projects.findIndex(p => p.id === project.id);
+                if (index !== -1) {
+                    this.projects[index] = project;
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            // 删除项目
+            deleteProject: function(projectId) {
+                // 删除项目前检查是否有相关问题
+                const relatedIssues = this.issues.filter(issue => issue.projectId === projectId);
+                if (relatedIssues.length > 0) {
+                    return false; // 有相关问题，不允许删除
+                }
+                
+                const index = this.projects.findIndex(p => p.id === projectId);
+                if (index !== -1) {
+                    this.projects.splice(index, 1);
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            // 添加问题
+            addIssue: function(issue) {
+                issue.id = Date.now().toString();
+                issue.createdAt = new Date().toISOString();
+                issue.status = 'pending'; // 默认待整改
+                this.issues.push(issue);
+                this.save();
+                return issue;
+            },
+            
+            // 更新问题
+            updateIssue: function(issue) {
+                const index = this.issues.findIndex(i => i.id === issue.id);
+                if (index !== -1) {
+                    this.issues[index] = issue;
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            // 删除问题
+            deleteIssue: function(issueId) {
+                const index = this.issues.findIndex(i => i.id === issueId);
+                if (index !== -1) {
+                    this.issues.splice(index, 1);
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            // 获取项目的问题数量
+            getIssueCountByProject: function(projectId) {
+                return this.issues.filter(issue => issue.projectId === projectId).length;
+            },
+            
+            // 导出数据为JSON
+            exportData: function() {
+                return JSON.stringify({
+                    projects: this.projects,
+                    issues: this.issues
+                }, null, 2);
+            },
+            
+            // 从JSON导入数据
+            importData: function(jsonData) {
+                try {
+                    const data = JSON.parse(jsonData);
+                    if (data.projects && data.issues) {
+                        this.projects = data.projects;
+                        this.issues = data.issues;
+                        this.save();
+                        return true;
+                    }
+                    return false;
+                } catch (e) {
+                    return false;
+                }
+            },
+            
+            // 清空所有数据
+            clearData: function() {
+                this.projects = [];
+                this.issues = [];
+                this.save();
+            }
+        };
+
+        // 应用控制器
+        const appController = {
+            currentProject: null,
+            currentIssue: null,
+            uploadedImages: [],
+            
+            init: function() {
+                dataModel.init();
+                
+                // 初始化事件监听
+                this.setupEventListeners();
+                
+                // 渲染初始页面
+                this.renderDashboard();
+                this.renderProjects();
+                this.renderProjectOptions();
+                this.renderIssues();
+                
+                // 显示仪表盘
+                this.showPage('dashboard');
+            },
+            
+            setupEventListeners: function() {
+                // 导航链接
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = link.getAttribute('data-page');
+                        this.showPage(page);
+                        
+                        // 更新活动导航
+                        document.querySelectorAll('.nav-link').forEach(nav => {
+                            nav.classList.remove('active');
+                        });
+                        link.classList.add('active');
+                    });
+                });
+                
+                // 移动菜单按钮
+                document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                    const nav = document.getElementById('mainNav');
+                    nav.classList.toggle('active');
+                });
+                
+                // 添加项目按钮
+                document.getElementById('addProjectBtn').addEventListener('click', () => {
+                    this.showProjectModal();
+                });
+                
+                // 项目表单提交
+                document.getElementById('saveProjectBtn').addEventListener('click', () => {
+                    this.saveProject();
+                });
+                
+                // 关闭项目模态框
+                document.querySelectorAll('.modal-close, #cancelProjectBtn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('projectModal').classList.remove('active');
+                    });
+                });
+                
+                // 图片上传
+                document.getElementById('imageUploadBtn').addEventListener('click', () => {
+                    document.getElementById('imageInput').click();
+                });
+                
+                document.getElementById('imageInput').addEventListener('change', (e) => {
+                    this.handleImageUpload(e.target.files);
+                });
+                
+                // 查验表单提交
+                document.getElementById('inspectionForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveIssue();
+                });
+                
+                // 问题状态筛选
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const status = btn.getAttribute('data-status');
+                        this.filterIssues(status);
+                    });
+                });
+                
+                // 查看全部问题
+                document.getElementById('viewAllIssues').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.showPage('issues');
+                    document.querySelector('.nav-link[data-page="issues"]').click();
+                });
+                
+                // 数据备份
+                document.getElementById('backupBtn').addEventListener('click', () => {
+                    this.backupData();
+                });
+                
+                // 数据恢复
+                document.getElementById('restoreBtn').addEventListener('click', () => {
+                    this.restoreData();
+                });
+                
+                // 清空数据
+                document.getElementById('clearDataBtn').addEventListener('click', () => {
+                    document.getElementById('clearDataModal').classList.add('active');
+                });
+                
+                document.getElementById('cancelClearBtn').addEventListener('click', () => {
+                    document.getElementById('clearDataModal').classList.remove('active');
+                });
+                
+                document.getElementById('confirmClearBtn').addEventListener('click', () => {
+                    dataModel.clearData();
+                    document.getElementById('clearDataModal').classList.remove('active');
+                    this.renderDashboard();
+                    this.renderProjects();
+                    this.renderIssues();
+                    alert('所有数据已成功清空');
+                });
+                
+                // 导出问题报告
+                document.getElementById('exportIssuesBtn').addEventListener('click', () => {
+                    this.exportIssuesReport();
+                });
+            },
+            
+            showPage: function(pageId) {
+                // 隐藏所有页面
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // 显示请求的页面
+                document.getElementById(pageId).classList.add('active');
+                
+                // 如果是移动视图，隐藏导航菜单
+                if (window.innerWidth <= 768) {
+                    document.getElementById('mainNav').classList.remove('active');
+                }
+            },
+            
+            renderDashboard: function() {
+                // 更新统计数字
+                document.getElementById('projectsCount').textContent = dataModel.projects.length;
+                document.getElementById('issuesCount').textContent = dataModel.issues.length;
+                document.getElementById('pendingCount').textContent = dataModel.issues.filter(i => i.status === 'pending').length;
+                document.getElementById('completedCount').textContent = dataModel.issues.filter(i => i.status === 'completed').length;
+                
+                // 显示最近问题
+                this.renderRecentIssues();
+            },
+            
+            renderRecentIssues: function() {
+                const tableBody = document.querySelector('#recentIssuesTable tbody');
+                const noIssuesElem = document.getElementById('noRecentIssues');
+                
+                // 清空表格
+                tableBody.innerHTML = '';
+                
+                // 获取最近5个问题（按创建时间倒序）
+                const recentIssues = [...dataModel.issues]
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                    .slice(0, 5);
+                
+                if (recentIssues.length === 0) {
+                    noIssuesElem.style.display = 'block';
+                    return;
+                }
+                
+                noIssuesElem.style.display = 'none';
+                
+                recentIssues.forEach(issue => {
+                    const project = dataModel.projects.find(p => p.id === issue.projectId) || {};
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${issue.description.substring(0, 30)}${issue.description.length > 30 ? '...' : ''}</td>
+                        <td>${issue.location}</td>
+                        <td>${issue.responsible || '未指定'}</td>
+                        <td>${issue.deadline ? new Date(issue.deadline).toLocaleDateString() : '未设置'}</td>
+                        <td><span class="status-badge ${this.getStatusClass(issue.status)}">${this.getStatusText(issue.status)}</span></td>
+                    `;
+                    
+                    row.addEventListener('click', () => {
+                        this.showIssueDetails(issue);
+                    });
+                    
+                    tableBody.appendChild(row);
+                });
+            },
+            
+            renderProjects: function() {
+                const tableBody = document.querySelector('#projectsTable tbody');
+                const noProjectsElem = document.getElementById('noProjects');
+                
+                // 清空表格
+                tableBody.innerHTML = '';
+                
+                if (dataModel.projects.length === 0) {
+                    noProjectsElem.style.display = 'block';
+                    return;
+                }
+                
+                noProjectsElem.style.display = 'none';
+                
+                dataModel.projects.forEach(project => {
+                    const issueCount = dataModel.getIssueCountByProject(project.id);
+                    const createdAt = new Date(project.createdAt).toLocaleDateString();
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${project.name}</td>
+                        <td>${project.address}</td>
+                        <td>${project.buildings ? project.buildings.length : 0}</td>
+                        <td>${issueCount}</td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <button class="btn btn-sm btn-light edit-project" data-id="${project.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light delete-project" data-id="${project.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // 添加编辑和删除事件
+                document.querySelectorAll('.edit-project').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const projectId = btn.getAttribute('data-id');
+                        this.editProject(projectId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-project').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const projectId = btn.getAttribute('data-id');
+                        this.deleteProject(projectId);
+                    });
+                });
+            },
+            
+            renderProjectOptions: function() {
+                const select = document.getElementById('projectSelect');
+                
+                // 清空选项
+                select.innerHTML = '<option value="">-- 选择项目 --</option>';
+                
+                dataModel.projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project.id;
+                    option.textContent = project.name;
+                    select.appendChild(option);
+                });
+            },
+            
+            renderIssues: function() {
+                this.filterIssues('all');
+            },
+            
+            filterIssues: function(status) {
+                const tableBody = document.querySelector('#issuesTable tbody');
+                const noIssuesElem = document.getElementById('noIssues');
+                
+                // 清空表格
+                tableBody.innerHTML = '';
+                
+                // 更新筛选按钮状态
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('data-status') === status) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // 获取筛选后的问题
+                let filteredIssues = [...dataModel.issues];
+                if (status !== 'all') {
+                    filteredIssues = filteredIssues.filter(issue => issue.status === status);
+                }
+                
+                // 按创建时间倒序排序
+                filteredIssues.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                
+                if (filteredIssues.length === 0) {
+                    noIssuesElem.style.display = 'block';
+                    return;
+                }
+                
+                noIssuesElem.style.display = 'none';
+                
+                filteredIssues.forEach(issue => {
+                    const project = dataModel.projects.find(p => p.id === issue.projectId) || {};
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${issue.description.substring(0, 30)}${issue.description.length > 30 ? '...' : ''}</td>
+                        <td>${project.name || '未关联项目'}</td>
+                        <td>${issue.location}</td>
+                        <td>${issue.responsible || '未指定'}</td>
+                        <td>${issue.deadline ? new Date(issue.deadline).toLocaleDateString() : '未设置'}</td>
+                        <td><span class="status-badge ${this.getStatusClass(issue.status)}">${this.getStatusText(issue.status)}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-light view-issue" data-id="${issue.id}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light edit-issue" data-id="${issue.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light delete-issue" data-id="${issue.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // 添加查看、编辑和删除事件
+                document.querySelectorAll('.view-issue').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const issueId = btn.getAttribute('data-id');
+                        this.viewIssue(issueId);
+                    });
+                });
+                
+                document.querySelectorAll('.edit-issue').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const issueId = btn.getAttribute('data-id');
+                        this.editIssue(issueId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-issue').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const issueId = btn.getAttribute('data-id');
+                        this.deleteIssue(issueId);
+                    });
+                });
+            },
+            
+            showProjectModal: function(project = null) {
+                const modal = document.getElementById('projectModal');
+                const title = document.getElementById('projectModalTitle');
+                const form = document.getElementById('projectForm');
+                
+                if (project) {
+                    // 编辑模式
+                    title.textContent = '编辑项目';
+                    document.getElementById('projectId').value = project.id;
+                    document.getElementById('projectName').value = project.name;
+                    document.getElementById('projectAddress').value = project.address;
+                    document.getElementById('projectDescription').value = project.description || '';
+                } else {
+                    // 新建模式
+                    title.textContent = '新建项目';
+                    form.reset();
+                }
+                
+                modal.classList.add('active');
+            },
+            
+            saveProject: function() {
+                const project = {
+                    id: document.getElementById('projectId').value,
+                    name: document.getElementById('projectName').value,
+                    address: document.getElementById('projectAddress').value,
+                    description: document.getElementById('projectDescription').value
+                };
+                
+                if (project.id) {
+                    // 更新项目
+                    if (dataModel.updateProject(project)) {
+                        alert('项目更新成功！');
+                    }
+                } else {
+                    // 添加新项目
+                    dataModel.addProject(project);
+                    alert('项目创建成功！');
+                }
+                
+                // 关闭模态框并刷新
+                document.getElementById('projectModal').classList.remove('active');
+                this.renderProjects();
+                this.renderProjectOptions();
+                this.renderDashboard();
+            },
+            
+            editProject: function(projectId) {
+                const project = dataModel.projects.find(p => p.id === projectId);
+                if (project) {
+                    this.showProjectModal(project);
+                }
+            },
+            
+            deleteProject: function(projectId) {
+                if (confirm('确定要删除这个项目吗？相关的问题记录不会被删除，但将不再关联到任何项目。')) {
+                    if (dataModel.deleteProject(projectId)) {
+                        this.renderProjects();
+                        this.renderProjectOptions();
+                        this.renderDashboard();
+                        alert('项目已删除！');
+                    } else {
+                        alert('无法删除项目，因为该项目下存在问题记录。请先删除相关问题。');
+                    }
+                }
+            },
+            
+            handleImageUpload: function(files) {
+                const container = document.getElementById('imageUploadContainer');
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        const imgData = e.target.result;
+                        this.uploadedImages.push(imgData);
+                        
+                        // 创建预览
+                        const previewDiv = document.createElement('div');
+                        previewDiv.style.position = 'relative';
+                        previewDiv.style.display = 'inline-block';
+                        previewDiv.innerHTML = `
+                            <img src="${imgData}" class="img-preview">
+                            <div class="img-remove">&times;</div>
+                        `;
+                        
+                        container.insertBefore(previewDiv, container.firstChild);
+                        
+                        // 添加删除事件
+                        previewDiv.querySelector('.img-remove').addEventListener('click', () => {
+                            const index = this.uploadedImages.indexOf(imgData);
+                            if (index !== -1) {
+                                this.uploadedImages.splice(index, 1);
+                            }
+                            container.removeChild(previewDiv);
+                        });
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+                
+                // 重置文件输入
+                document.getElementById('imageInput').value = '';
+            },
+            
+            saveIssue: function() {
+                const issue = {
+                    projectId: document.getElementById('projectSelect').value,
+                    template: document.getElementById('templateSelect').value,
+                    building: document.getElementById('buildingInput').value,
+                    unit: document.getElementById('unitInput').value,
+                    location: document.getElementById('locationInput').value,
+                    description: document.getElementById('descriptionInput').value,
+                    standard: document.getElementById('standardInput').value,
+                    responsible: document.getElementById('responsibleInput').value,
+                    deadline: document.getElementById('deadlineInput').value,
+                    images: [...this.uploadedImages]
+                };
+                
+                if (!issue.projectId) {
+                    alert('请选择项目！');
+                    return;
+                }
+                
+                if (!issue.location || !issue.description) {
+                    alert('位置和问题描述是必填项！');
+                    return;
+                }
+                
+                // 添加问题
+                dataModel.addIssue(issue);
+                alert('问题已成功添加！');
+                
+                // 重置表单
+                document.getElementById('inspectionForm').reset();
+                this.uploadedImages = [];
+                document.getElementById('imageUploadContainer').innerHTML = `
+                    <div class="img-upload-btn" id="imageUploadBtn">
+                        <i class="fas fa-camera"></i>
+                        <span>添加图片</span>
+                        <input type="file" id="imageInput" accept="image/*" capture="camera" multiple style="display: none;">
+                    </div>
+                `;
+                
+                // 重新绑定图片上传事件
+                document.getElementById('imageUploadBtn').addEventListener('click', () => {
+                    document.getElementById('imageInput').click();
+                });
+                
+                document.getElementById('imageInput').addEventListener('change', (e) => {
+                    this.handleImageUpload(e.target.files);
+                });
+                
+                // 刷新数据
+                this.renderDashboard();
+                this.renderIssues();
+            },
+            
+            viewIssue: function(issueId) {
+                const issue = dataModel.issues.find(i => i.id === issueId);
+                if (!issue) return;
+                
+                const project = dataModel.projects.find(p => p.id === issue.projectId) || {};
+                const modal = document.getElementById('issueModal');
+                
+                // 填充问题详情
+                let imagesHtml = '';
+                if (issue.images && issue.images.length > 0) {
+                    imagesHtml = '<div class="img-upload">';
+                    issue.images.forEach(img => {
+                        imagesHtml += `<img src="${img}" class="img-preview">`;
+                    });
+                    imagesHtml += '</div>';
+                }
+                
+                const issueDetails = document.getElementById('issueDetails');
+                issueDetails.innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>${issue.description}</h3>
+                            <span class="status-badge ${this.getStatusClass(issue.status)}">${this.getStatusText(issue.status)}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p><strong>项目：</strong> ${project.name || '未关联项目'}</p>
+                                    <p><strong>位置：</strong> ${issue.location}</p>
+                                    <p><strong>楼栋：</strong> ${issue.building || '未指定'}</p>
+                                    <p><strong>单元：</strong> ${issue.unit || '未指定'}</p>
+                                </div>
+                                <div class="col-6">
+                                    <p><strong>模板：</strong> ${issue.template}</p>
+                                    <p><strong>责任方：</strong> ${issue.responsible || '未指定'}</p>
+                                    <p><strong>截止日期：</strong> ${issue.deadline ? new Date(issue.deadline).toLocaleDateString() : '未设置'}</p>
+                                    <p><strong>创建时间：</strong> ${new Date(issue.createdAt).toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>标准依据</label>
+                                <p>${issue.standard || '无'}</p>
+                            </div>
+                            <div class="form-group">
+                                <label>问题图片</label>
+                                ${imagesHtml || '<p>无图片</p>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加关闭事件
+                document.getElementById('closeIssueBtn').addEventListener('click', () => {
+                    modal.classList.remove('active');
+                });
+                
+                // 添加导出事件
+                document.getElementById('exportIssueBtn').addEventListener('click', () => {
+                    this.exportIssueReport(issue);
+                });
+                
+                modal.classList.add('active');
+            },
+            
+            showIssueDetails: function(issue) {
+                this.viewIssue(issue.id);
+            },
+            
+            editIssue: function(issueId) {
+                // 在实际应用中，您需要实现编辑问题的功能
+                alert('编辑问题功能将在完整版中实现');
+            },
+            
+            deleteIssue: function(issueId) {
+                if (confirm('确定要删除这个问题吗？此操作不可撤销。')) {
+                    if (dataModel.deleteIssue(issueId)) {
+                        this.renderDashboard();
+                        this.renderIssues();
+                        alert('问题已删除！');
+                    }
+                }
+            },
+            
+            backupData: function() {
+                const data = dataModel.exportData();
+                const blob = new Blob([data], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `物业查验系统备份_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                
+                // 清理
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                }, 0);
+            },
+            
+            restoreData: function() {
+                const fileInput = document.getElementById('restoreFile');
+                if (!fileInput.files.length) {
+                    alert('请选择备份文件！');
+                    return;
+                }
+                
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    try {
+                        if (dataModel.importData(e.target.result)) {
+                            alert('数据恢复成功！');
+                            this.renderDashboard();
+                            this.renderProjects();
+                            this.renderProjectOptions();
+                            this.renderIssues();
+                            fileInput.value = ''; // 重置文件输入
+                        } else {
+                            alert('恢复失败：文件格式不正确！');
+                        }
+                    } catch (error) {
+                        alert('恢复失败：' + error.message);
+                    }
+                };
+                
+                reader.readAsText(file);
+            },
+            
+            exportIssuesReport: function() {
+                // 在实际应用中，您需要实现导出问题报告的功能
+                alert('导出问题报告功能将在完整版中实现');
+            },
+            
+            exportIssueReport: function(issue) {
+                // 在实际应用中，您需要实现导出单个问题整改单的功能
+                alert('导出整改单功能将在完整版中实现');
+            },
+            
+            getStatusText: function(status) {
+                switch(status) {
+                    case 'pending': return '待整改';
+                    case 'review': return '待复验';
+                    case 'completed': return '已完成';
+                    default: return status;
+                }
+            },
+            
+            getStatusClass: function(status) {
+                switch(status) {
+                    case 'pending': return 'status-pending';
+                    case 'review': return 'status-review';
+                    case 'completed': return 'status-completed';
+                    default: return '';
+                }
+            }
+        };
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            appController.init();
+        });
+    </script>
+</body>
+</html>
